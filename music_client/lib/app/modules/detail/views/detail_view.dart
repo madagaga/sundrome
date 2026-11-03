@@ -138,7 +138,7 @@ class _DetailViewState extends State<DetailView> {
       final args = Get.arguments;
       final isLocalMix = args != null &&
           args is Playlist &&
-          (args.id as String).startsWith('_local_');
+          args.id.startsWith('_local_');
       return SizedBox(
         height: 280,
         child: isLocalMix

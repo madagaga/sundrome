@@ -115,7 +115,7 @@ class NavidromeAudioHandler extends BaseAudioHandler with SeekHandler {
   void _broadcastCurrentMediaItem() {
     final index = player.currentIndex;
     final sequence = player.sequence;
-    if (index != null && sequence != null && index < sequence.length) {
+    if (index != null && index < sequence.length) {
       mediaItem.add(sequence[index].tag as MediaItem);
     }
   }

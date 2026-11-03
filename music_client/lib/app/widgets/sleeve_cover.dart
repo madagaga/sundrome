@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
 /// Geometric cover art placeholder — Direction A "Sun Faded" style.
 /// Used for local mixes and any playlist without a real cover art.

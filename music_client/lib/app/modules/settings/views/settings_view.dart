@@ -410,39 +410,6 @@ class SettingsView extends GetView<SettingsController> {
     );
   }
 
-  Widget _buildActionRow(String label, IconData icon, VoidCallback? onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Row(
-          children: [
-            Icon(icon,
-                size: 16,
-                color: onTap == null ? AppTheme.textMuted : AppTheme.primary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(label,
-                  style: AppTheme.body(14,
-                      color: onTap == null
-                          ? AppTheme.textMuted
-                          : AppTheme.textPrimary)),
-            ),
-            if (onTap == null)
-              const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 1.5, color: AppTheme.primary)),
-            if (onTap != null)
-              const Icon(Icons.chevron_right_rounded,
-                  size: 16, color: AppTheme.textMuted),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildInfoRow(String text, IconData icon) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
