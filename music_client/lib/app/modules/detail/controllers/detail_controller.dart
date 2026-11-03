@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../services/music/music_service.dart';
 import '../../../services/subsonic/subsonic_types.dart';
@@ -22,7 +23,7 @@ class DetailController extends GetxController {
     try {
       _music = Get.find<MusicService>();
     } catch (e) {
-      print('Error getting MusicService: $e');
+      debugPrint('Error getting MusicService: $e');
     }
   }
 

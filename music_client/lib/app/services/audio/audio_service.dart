@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
@@ -93,7 +94,7 @@ class AudioService extends GetxService {
   // Current index and MediaItem updates
   void _handleIndexChange(int? index) {
     if (index != null) {
-      print('AudioService: Current index changed to $index');
+      debugPrint('AudioService: Current index changed to $index');
       final nextMediaItem =
           _player.sequenceState.currentSource?.tag as MediaItem?;
       _maybeRecordSkip(nextMediaItem?.id);
@@ -181,7 +182,7 @@ class AudioService extends GetxService {
   }
 
   Future<void> play(List<Song> songs, {int? index}) async {
-    print('Playing song list of size: ${songs.length}');
+    debugPrint('Playing song list of size: ${songs.length}');
 
     queue.clear();
     _player.audioSources.clear();
@@ -249,13 +250,13 @@ class AudioService extends GetxService {
     try {
       songs = await _musicService.getSimilarSongs(artistId, 10);
     } catch (e) {
-      print('Error fetching similar songs: $e');
+      debugPrint('Error fetching similar songs: $e');
     }
 
     if (songs != null && songs.isNotEmpty) {
       // remove all which are in queue
       songs.removeWhere((song) => queue.any((item) => item.id == song.id));
-      print('Found ${songs.length} suggested songs to the queue');
+      debugPrint('Found ${songs.length} suggested songs to the queue');
       addToQueue(songs);
     }
   }

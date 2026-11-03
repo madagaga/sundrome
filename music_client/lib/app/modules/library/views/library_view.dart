@@ -81,8 +81,8 @@ class LibraryView extends GetView<LibraryController> {
         height: 40,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppTheme.primary.withOpacity(0.10),
-          border: Border.all(color: AppTheme.primary.withOpacity(0.25)),
+          color: AppTheme.primary.withValues(alpha: 0.10),
+          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.25)),
         ),
         child: Icon(icon, color: AppTheme.primary, size: 20),
       ),
@@ -132,15 +132,15 @@ class LibraryView extends GetView<LibraryController> {
       margin: const EdgeInsets.fromLTRB(20, 4, 20, 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppTheme.primary.withOpacity(0.08),
+        color: AppTheme.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.primary.withOpacity(0.28)),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.28)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () async {
           await controller.loadFavorites();
-          Get.toNamed(Routes.DETAIL,
+          Get.toNamed(Routes.detail,
               arguments: {'type': 'favorites', 'songs': controller.favoriteSongs});
         },
         child: Row(
@@ -149,7 +149,7 @@ class LibraryView extends GetView<LibraryController> {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.15),
+                color: AppTheme.primary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(Icons.favorite_rounded,
@@ -186,7 +186,7 @@ class LibraryView extends GetView<LibraryController> {
 
   Widget _buildPlaylistRow(BuildContext context, dynamic playlist) {
     return InkWell(
-      onTap: () => Get.toNamed(Routes.DETAIL, arguments: playlist),
+      onTap: () => Get.toNamed(Routes.detail, arguments: playlist),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
         child: Row(

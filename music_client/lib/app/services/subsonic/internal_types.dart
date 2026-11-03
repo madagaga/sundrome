@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'subsonic_types.dart';
 
@@ -170,7 +171,7 @@ class SubSonicResponse {
           : null,
     );
 
-    print('SubSonicResponse created with status: ${response.status}, type: ${response.type}');
+    debugPrint('SubSonicResponse created with status: ${response.status}, type: ${response.type}');
     return response;
   }
 }

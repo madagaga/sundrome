@@ -59,7 +59,7 @@ class PlayerController extends GetxController {
       albumCount: 0,
       albums: [],
     );
-    Get.toNamed(Routes.DETAIL, arguments: artist);
+    Get.toNamed(Routes.detail, arguments: artist);
   }
 
   /// Navigate to album songs (resolved from local DB)
@@ -75,7 +75,7 @@ class PlayerController extends GetxController {
       duration: 0,
       songs: [],
     );
-    Get.toNamed(Routes.DETAIL, arguments: album);
+    Get.toNamed(Routes.detail, arguments: album);
   }
 
   String formatDuration(Duration duration) {

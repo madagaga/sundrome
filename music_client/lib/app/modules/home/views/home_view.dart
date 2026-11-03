@@ -96,7 +96,7 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(width: 8),
                 _circleBtn(
                   const Icon(Icons.settings_outlined, color: AppTheme.primary, size: 20),
-                  () => Get.toNamed(Routes.SETTINGS),
+                  () => Get.toNamed(Routes.settings),
                 ),
               ],
             ),
@@ -114,8 +114,8 @@ class _HomeViewState extends State<HomeView> {
         height: 40,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppTheme.primary.withOpacity(0.10),
-          border: Border.all(color: AppTheme.primary.withOpacity(0.25)),
+          color: AppTheme.primary.withValues(alpha: 0.10),
+          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.25)),
         ),
         child: Center(child: child),
       ),
@@ -164,7 +164,7 @@ class _HomeViewState extends State<HomeView> {
               return GestureDetector(
                 onTap: () {
                   Get.find<AudioService>().play([song]);
-                  Get.toNamed(Routes.PLAYER);
+                  Get.toNamed(Routes.player);
                 },
                 child: Container(
                   width: 96,
@@ -221,7 +221,7 @@ class _HomeViewState extends State<HomeView> {
               return GestureDetector(
                 onTap: () {
                   Get.find<AudioService>().play([song]);
-                  Get.toNamed(Routes.PLAYER);
+                  Get.toNamed(Routes.player);
                 },
                 child: Container(
                   width: 96,
@@ -285,7 +285,7 @@ class _HomeViewState extends State<HomeView> {
               return GestureDetector(
                 onTap: () {
                   Get.find<AudioService>().play([song]);
-                  Get.toNamed(Routes.PLAYER);
+                  Get.toNamed(Routes.player);
                 },
                 child: Container(
                   width: 172,

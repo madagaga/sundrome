@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:music_client/app/widgets/addSongToPlaylist_widget.dart';
+import 'package:music_client/app/widgets/add_song_to_playlist_widget.dart';
 import '../controllers/search_controller.dart' as app_search;
 import '../../../routes/app_pages.dart';
 import '../../../services/downloader/downloader_service.dart';
@@ -191,7 +191,7 @@ class SearchView extends GetView<app_search.SearchController> {
               itemBuilder: (context, i) {
                 final album = controller.albums[i];
                 return GestureDetector(
-                  onTap: () => Get.toNamed(Routes.DETAIL, arguments: album),
+                  onTap: () => Get.toNamed(Routes.detail, arguments: album),
                   child: Container(
                     width: 86,
                     margin: const EdgeInsets.only(right: 14),
@@ -239,7 +239,7 @@ class SearchView extends GetView<app_search.SearchController> {
                 final artist = controller.artists[i];
                 return GestureDetector(
                   onTap: () =>
-                      Get.toNamed(Routes.DETAIL, arguments: artist),
+                      Get.toNamed(Routes.detail, arguments: artist),
                   child: Container(
                     width: 72,
                     margin: const EdgeInsets.only(right: 16),
@@ -339,7 +339,7 @@ class SearchView extends GetView<app_search.SearchController> {
           GestureDetector(
             onTap: () {
               controller.play(song);
-              Get.toNamed(Routes.PLAYER);
+              Get.toNamed(Routes.player);
             },
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
@@ -357,7 +357,7 @@ class SearchView extends GetView<app_search.SearchController> {
             child: GestureDetector(
               onTap: () {
                 controller.play(song);
-                Get.toNamed(Routes.PLAYER);
+                Get.toNamed(Routes.player);
               },
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

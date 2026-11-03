@@ -29,7 +29,7 @@ class HomeController extends GetxController {
         await _loadFromLocal();
       }
     } catch (e) {
-      print('Home: Error in loadData: $e');
+      debugPrint('Home: Error in loadData: $e');
     }
     isLoading.value = false;
   }
@@ -53,7 +53,7 @@ class HomeController extends GetxController {
         await _music.insertSong(song);
       }
     } catch (e) {
-      print('Home: Seeding failed: $e');
+      debugPrint('Home: Seeding failed: $e');
     }
   }
 
@@ -77,7 +77,7 @@ class HomeController extends GetxController {
     // Charger le mix depuis la DB et ouvrir son détail
     final mix = await _music.getPlaylist(MusicService.mixId);
     if (mix != null) {
-      Get.toNamed(Routes.DETAIL, arguments: mix);
+      Get.toNamed(Routes.detail, arguments: mix);
     } else {
       Get.snackbar(
         'Mix généré',

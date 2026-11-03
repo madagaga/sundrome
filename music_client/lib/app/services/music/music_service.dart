@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:math';
 import 'package:get/get.dart';
 import '../database/database_service.dart';
@@ -259,7 +260,7 @@ class MusicService extends GetxService {
       lastSyncTime.value = now;
       syncedSongsCount.value = await _db.getSongCount();
     } catch (e) {
-      print('syncDiff error: $e');
+      debugPrint('syncDiff error: $e');
     }
   }
 

@@ -65,6 +65,7 @@ Widget build(BuildContext context) {
                   return ListTile(
                     title: Text(playlist.name),
                     onTap: () async {
+                      final navigator = Navigator.of(context);
                       bool success = await subsonicService.addSongToPlaylist(
                         playlist.id, songId,
                       );
@@ -88,7 +89,7 @@ Widget build(BuildContext context) {
                           duration: snackbarDuration,
                         );
                       }
-                      Navigator.of(context).pop();
+                      navigator.pop();
                     },
                   );
                 },
@@ -100,4 +101,4 @@ Widget build(BuildContext context) {
     ),
   );
 }
-}
+}

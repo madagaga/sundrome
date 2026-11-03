@@ -54,8 +54,8 @@ void main() async {
 
   final String initialRoute =
       (url.isNotEmpty && login.isNotEmpty && password.isNotEmpty)
-          ? AppPages.INITIAL
-          : Routes.SETTINGS;
+          ? AppPages.initial
+          : Routes.settings;
 
   runApp(NavidromeClient(initialRoute: initialRoute));
 }

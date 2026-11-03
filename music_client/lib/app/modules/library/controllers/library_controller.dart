@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../services/music/music_service.dart';
 import '../../../services/subsonic/subsonic_types.dart';
@@ -16,7 +17,7 @@ class LibraryController extends GetxController {
     try {
       _music = Get.find<MusicService>();
     } catch (e) {
-      print('Error getting MusicService: $e');
+      debugPrint('Error getting MusicService: $e');
     }
     loadData();
   }
@@ -26,7 +27,7 @@ class LibraryController extends GetxController {
       isLoading.value = true;
       playlists.value = await _music.getPlaylists(forceRefresh: forceRefresh);
     } catch (e) {
-      print('Error loading playlists: $e');
+      debugPrint('Error loading playlists: $e');
       if (playlists.isEmpty) playlists.value = [];
     } finally {
       isLoading.value = false;
@@ -67,7 +68,7 @@ class LibraryController extends GetxController {
     try {
       favoriteSongs.value = await _music.getStarred();
     } catch (e) {
-      print('Error loading favorites: $e');
+      debugPrint('Error loading favorites: $e');
     }
   }
 }

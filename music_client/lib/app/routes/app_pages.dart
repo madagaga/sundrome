@@ -20,43 +20,43 @@ part 'app_routes.dart';
 class AppPages {
   AppPages._();
 
-  static const INITIAL = Routes.NAVIGATION;
+  static const initial = Routes.navigation;
 
   static final routes = [
     GetPage(
-      name: _Paths.NAVIGATION,
+      name: _Paths.navigation,
       page: () => const NavigationView(),
       binding: NavigationBinding(),
     ),
     GetPage(
-      name: _Paths.HOME,
+      name: _Paths.home,
       page: () => const HomeView(),
       binding: HomeBinding(),
     ),
     GetPage(
-      name: _Paths.LIBRARY,
+      name: _Paths.library,
       page: () => const LibraryView(),
       binding: LibraryBinding(),
     ),
     GetPage(
-      name: _Paths.SEARCH,
+      name: _Paths.search,
       page: () => const SearchView(),
       binding: SearchBinding(),
     ),
     GetPage(
-      name: _Paths.PLAYER,
+      name: _Paths.player,
       page: () => const PlayerView(),
       binding: PlayerBinding(),
       transition: Transition.downToUp,
       fullscreenDialog: true,
     ),
     GetPage(
-      name: _Paths.SETTINGS,
+      name: _Paths.settings,
       page: () => const SettingsView(),
       binding: SettingsBinding(),
     ),
     GetPage(
-      name: _Paths.DETAIL,
+      name: _Paths.detail,
       page: () => const DetailView(),
       binding: DetailBinding(),
     ),

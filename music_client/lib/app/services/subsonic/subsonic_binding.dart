@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'subsonic_service.dart';
@@ -17,7 +18,7 @@ class SubsonicBinding extends Bindings {
       permanent: true, // Keep the instance alive throughout the app lifecycle
     );
 
-    print("Init subsonic service - binding");
+    debugPrint("Init subsonic service - binding");
     
     // Load settings from SharedPreferences
     final prefs = await SharedPreferences.getInstance();

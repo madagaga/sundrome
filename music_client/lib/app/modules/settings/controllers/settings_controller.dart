@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,7 +52,7 @@ class SettingsController extends GetxController {
       login.value = prefs.getString('login') ?? '';
       password.value = prefs.getString('password') ?? '';
     } catch (e) {
-      print('Error loading settings: $e');
+      debugPrint('Error loading settings: $e');
       primaryServerUrl.value = '';
       login.value = '';
       password.value = '';
@@ -75,11 +76,11 @@ class SettingsController extends GetxController {
 
       isLoading.value = false;
 
-      Get.offAllNamed(Routes.NAVIGATION);
+      Get.offAllNamed(Routes.navigation);
     } catch (e) {
       isLoading.value = false;
       errorMessage.value = 'Error saving settings: $e';
-      print('Error saving settings: $e');
+      debugPrint('Error saving settings: $e');
     }
   }
 

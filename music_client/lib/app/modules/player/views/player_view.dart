@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:music_client/app/widgets/addSongToPlaylist_widget.dart';
+import 'package:music_client/app/widgets/add_song_to_playlist_widget.dart';
 import 'package:music_client/app/widgets/marquee_widget.dart';
 import 'package:music_client/app/widgets/rotating_album_cover_neon.dart';
 
@@ -51,8 +51,8 @@ class _PlayerViewState extends State<PlayerView> {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppTheme.secondary.withOpacity(0.28),
-                    AppTheme.secondary.withOpacity(0),
+                    AppTheme.secondary.withValues(alpha: 0.28),
+                    AppTheme.secondary.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -282,7 +282,7 @@ class _PlayerViewState extends State<PlayerView> {
                     activeTrackColor: AppTheme.primary,
                     inactiveTrackColor: AppTheme.border,
                     thumbColor: AppTheme.primary,
-                    overlayColor: AppTheme.primary.withOpacity(0.12),
+                    overlayColor: AppTheme.primary.withValues(alpha: 0.12),
                   ),
                   child: Slider(
                     value: clamped,
@@ -340,7 +340,7 @@ class _PlayerViewState extends State<PlayerView> {
                   color: AppTheme.primary,
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.primaryDeep.withOpacity(0.45),
+                      color: AppTheme.primaryDeep.withValues(alpha: 0.45),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -445,7 +445,7 @@ class _PlayerViewState extends State<PlayerView> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.body(11,
                         color: isCurrent
-                            ? AppTheme.primary.withOpacity(0.7)
+                            ? AppTheme.primary.withValues(alpha: 0.7)
                             : AppTheme.textSecondary),
                   ),
                   trailing: isCurrent

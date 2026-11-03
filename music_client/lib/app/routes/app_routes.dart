@@ -3,23 +3,23 @@ part of 'app_pages.dart';
 abstract class Routes {
   Routes._();
   
-  static const NAVIGATION = _Paths.NAVIGATION;
-  static const HOME = _Paths.HOME;
-  static const LIBRARY = _Paths.LIBRARY;
-  static const SEARCH = _Paths.SEARCH;
-  static const PLAYER = _Paths.PLAYER;
-  static const SETTINGS = _Paths.SETTINGS;
-  static const DETAIL = _Paths.DETAIL;
+  static const navigation = _Paths.navigation;
+  static const home = _Paths.home;
+  static const library = _Paths.library;
+  static const search = _Paths.search;
+  static const player = _Paths.player;
+  static const settings = _Paths.settings;
+  static const detail = _Paths.detail;
 }
 
 abstract class _Paths {
   _Paths._();
   
-  static const NAVIGATION = '/';
-  static const HOME = '/home';
-  static const LIBRARY = '/library';
-  static const SEARCH = '/search';
-  static const PLAYER = '/player';
-  static const SETTINGS = '/settings';
-  static const DETAIL = '/detail';
+  static const navigation = '/';
+  static const home = '/home';
+  static const library = '/library';
+  static const search = '/search';
+  static const player = '/player';
+  static const settings = '/settings';
+  static const detail = '/detail';
 }

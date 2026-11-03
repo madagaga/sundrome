@@ -36,7 +36,7 @@ class SearchController extends GetxController {
     try {
       _music = Get.find<MusicService>();
     } catch (e) {
-      print('Error getting MusicService: $e');
+      debugPrint('Error getting MusicService: $e');
     }
 
     // Live local search while typing. The listener also fires on cursor moves,

@@ -58,7 +58,7 @@ class FloatingNavBar extends StatelessWidget {
             if (item == null) return const SizedBox.shrink();
             final isPlaying = audioService.isPlaying.value;
             return GestureDetector(
-              onTap: () => Get.toNamed(Routes.PLAYER),
+              onTap: () => Get.toNamed(Routes.player),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 8, 0),
                 child: Row(

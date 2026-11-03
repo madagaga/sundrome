@@ -53,18 +53,18 @@ class NavidromeAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> setShuffleMode(AudioServiceShuffleMode mode) async {
-    await player.setShuffleModeEnabled(mode != AudioServiceShuffleMode.none);
+  Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
+    await player.setShuffleModeEnabled(shuffleMode != AudioServiceShuffleMode.none);
   }
 
   @override
-  Future<void> setRepeatMode(AudioServiceRepeatMode mode) async {
+  Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
     await player.setLoopMode({
       AudioServiceRepeatMode.none:  LoopMode.off,
       AudioServiceRepeatMode.one:   LoopMode.one,
       AudioServiceRepeatMode.all:   LoopMode.all,
       AudioServiceRepeatMode.group: LoopMode.all,
-    }[mode]!);
+    }[repeatMode]!);
   }
 
   // ─── Internal ─────────────────────────────────────────────────────────────

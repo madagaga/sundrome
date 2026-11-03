@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:music_client/app/widgets/addSongToPlaylist_widget.dart';
+import 'package:music_client/app/widgets/add_song_to_playlist_widget.dart';
 import '../controllers/detail_controller.dart' as app_detail;
 import '../../../routes/app_pages.dart';
 import '../../../services/subsonic/subsonic_types.dart';
@@ -57,7 +57,7 @@ class _DetailViewState extends State<DetailView> {
             height: 36,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppTheme.surface.withOpacity(0.85),
+              color: AppTheme.surface.withValues(alpha: 0.85),
               border: Border.all(color: AppTheme.border),
             ),
             child: const Icon(Icons.arrow_back_rounded,
@@ -69,7 +69,7 @@ class _DetailViewState extends State<DetailView> {
             margin: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppTheme.surface.withOpacity(0.85),
+              color: AppTheme.surface.withValues(alpha: 0.85),
               border: Border.all(color: AppTheme.border),
             ),
             child: PopupMenuButton<int>(
@@ -206,7 +206,7 @@ class _DetailViewState extends State<DetailView> {
           if (controller.artist.value.isNotEmpty)
             Obx(() => GestureDetector(
               onTap: () =>
-                  Get.toNamed(Routes.DETAIL, arguments: controller.artist.value),
+                  Get.toNamed(Routes.detail, arguments: controller.artist.value),
               child: Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
@@ -236,7 +236,7 @@ class _DetailViewState extends State<DetailView> {
                 onPressed: () {
                   if (controller.songs.isNotEmpty) {
                     controller.playMultipleSongs(controller.songs.first);
-                    Get.toNamed(Routes.PLAYER);
+                    Get.toNamed(Routes.player);
                   }
                 },
                 icon: const Icon(Icons.play_arrow_rounded, size: 18),
@@ -256,7 +256,7 @@ class _DetailViewState extends State<DetailView> {
                 if (controller.songs.isNotEmpty) {
                   final shuffled = List.of(controller.songs)..shuffle();
                   controller.playMultipleSongs(shuffled.first);
-                  Get.toNamed(Routes.PLAYER);
+                  Get.toNamed(Routes.player);
                 }
               }),
             ],

@@ -91,7 +91,7 @@ class SubSonicClient {
     final uri = _buildUri(endpoint, queryParams);
 
     if (kDebugMode) {
-      print('Loading Subsonic URL: ${uri.toString()}');
+      debugPrint('Loading Subsonic URL: ${uri.toString()}');
     }
 
     try {

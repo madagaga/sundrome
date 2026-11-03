@@ -186,7 +186,7 @@ class AppTheme {
       activeTrackColor: primary,
       inactiveTrackColor: border,
       thumbColor: primary,
-      overlayColor: primary.withOpacity(0.12),
+      overlayColor: primary.withValues(alpha: 0.12),
       trackHeight: 3,
       thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
       overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
@@ -223,7 +223,7 @@ class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: _dPrimary.withOpacity(0.15), width: 1),
+        side: BorderSide(color: _dPrimary.withValues(alpha: 0.15), width: 1),
       ),
     ),
     iconTheme: const IconThemeData(color: Colors.white, size: 24),
