@@ -1,0 +1,15 @@
+services:
+  downloader:
+    # Prebuilt image published by the release workflow. To build locally
+    # instead, replace `image:` with `build: .`.
+    image: ghcr.io/madagaga/sundrome-downloader:latest
+    container_name: sundrome-downloader
+    environment:
+      API_KEY: ${API_KEY:?set API_KEY in .env}
+    # Must match the user that owns the Navidrome music folder.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    volumes:
+      - ${MUSIC_DIR:?set MUSIC_DIR in .env}:/music   # Same folder as Navidrome
+    ports:
+      - "5000:5000"
+    restart: unless-stopped

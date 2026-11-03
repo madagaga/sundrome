@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Notification icon. Must be a flat white silhouette on transparent;
+  Android tints it automatically (status bar / heads-up).
+  Reference it from code with:  .setSmallIcon(R.drawable.ic_stat_sundrome)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+
+    <!-- record ring -->
+    <path
+        android:pathData="M2.5,12 a9.5,9.5 0 1,0 19,0 a9.5,9.5 0 1,0 -19,0"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6" />
+
+    <!-- soundwave bars -->
+    <path
+        android:pathData="M8.5,13.5 L8.5,10.5 M10.5,15 L10.5,9 M12.5,15 L12.5,8.5 M14.5,14 L14.5,11"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+</vector>

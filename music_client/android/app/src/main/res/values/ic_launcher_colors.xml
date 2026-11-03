@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fallback solid background for adaptive icon tooling -->
+    <color name="ic_launcher_background">#E8B557</color>
+    <!-- Suggested notification accent (Android tints the white silhouette) -->
+    <color name="notification_accent">#B53A2A</color>
+    <!-- Splash screen background — warm paper -->
+    <color name="splash_background">#E8DDC6</color>
+</resources>

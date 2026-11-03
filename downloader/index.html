@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downloader</title>
+<style>
+  :root { --bg:#faf6f0; --card:#fff; --fg:#2b2118; --muted:#7a6a5a; --accent:#e07a1f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1713; --card:#2a231c; --fg:#f1e8dc; --muted:#a8998a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:1rem; font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:640px; margin:0 auto; }
+  h1 { font-size:1.4rem; }
+  .card { background:var(--card); border-radius:12px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  form { display:flex; gap:.5rem; }
+  input { flex:1; min-width:0; padding:.6rem; font-size:1rem; border:1px solid var(--muted); border-radius:8px; background:transparent; color:inherit; }
+  button { padding:.6rem 1rem; font-size:1rem; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:flex; align-items:center; gap:.75rem; padding:.5rem 0; }
+  li + li { border-top:1px solid rgba(128,128,128,.25); }
+  img { width:64px; height:48px; object-fit:cover; border-radius:6px; flex:none; }
+  .info { flex:1; min-width:0; }
+  .info b, .info small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  small { color:var(--muted); }
+  pre { margin:0; max-height:14rem; overflow:auto; font-size:.8rem; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Downloader</h1>
+  <form class="card" id="keyForm">
+    <input id="key" type="password" placeholder="API key" autocomplete="off" required>
+    <button>Save</button>
+  </form>
+  <form class="card" id="searchForm">
+    <input id="q" type="search" placeholder="Search a track…" required>
+    <button id="searchBtn">Search</button>
+  </form>
+  <div class="card" id="results" hidden><ul id="list"></ul></div>
+  <div class="card" id="logCard" hidden><pre id="log"></pre></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const key = $('key');
+key.value = localStorage.getItem('apiKey') || '';
+const headers = () => ({ 'X-Api-Key': key.value, 'Content-Type': 'application/json' });
+
+$('keyForm').onsubmit = e => { e.preventDefault(); localStorage.setItem('apiKey', key.value); };
+
+$('searchForm').onsubmit = async e => {
+  e.preventDefault();
+  $('searchBtn').disabled = true;
+  try {
+    const r = await fetch('/api/search?q=' + encodeURIComponent($('q').value), { headers: headers() });
+    if (!r.ok) throw new Error(r.status === 401 ? 'Invalid API key' : 'Search failed');
+    render(await r.json());
+  } catch (err) {
+    log(err.message, true);
+  } finally {
+    $('searchBtn').disabled = false;
+  }
+};
+
+function render(items) {
+  $('list').replaceChildren(...items.map(it => {
+    const li = document.createElement('li');
+    const img = Object.assign(document.createElement('img'), { src: it.thumbnail, loading: 'lazy', alt: '' });
+    const info = document.createElement('div');
+    info.className = 'info';
+    const t = document.createElement('b'); t.textContent = it.title;
+    const a = document.createElement('small'); a.textContent = it.artist;
+    info.append(t, a);
+    const btn = document.createElement('button');
+    btn.textContent = 'Download';
+    btn.onclick = () => download(it.url, btn);
+    li.append(img, info, btn);
+    return li;
+  }));
+  $('results').hidden = false;
+}
+
+async function download(url, btn) {
+  btn.disabled = true;
+  log('', true);
+  try {
+    const r = await fetch('/api/download', { method: 'POST', headers: headers(), body: JSON.stringify({ url }) });
+    if (!r.ok) throw new Error(r.status === 401 ? 'Invalid API key' : 'Download refused');
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    for (let c; !(c = await reader.read()).done;) log(dec.decode(c.value, { stream: true }));
+  } catch (err) {
+    log(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function log(text, reset) {
+  const pre = $('log');
+  pre.textContent = reset ? text : pre.textContent + text;
+  pre.scrollTop = pre.scrollHeight;
+  $('logCard').hidden = false;
+}
+</script>
+</body>
+</html>
