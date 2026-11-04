@@ -68,6 +68,9 @@ music.example.com {
     reverse_proxy navidrome:4533
 }
 dl.example.com {
+    @noauth not header X-Api-Key {env.DOWNLOADER_API_KEY}
+    respond @noauth 401
+
     reverse_proxy downloader:5000
 }
 ```
