@@ -39,6 +39,10 @@
     <input id="q" type="search" placeholder="Search a track…" required>
     <button id="searchBtn">Search</button>
   </form>
+  <form class="card" id="urlForm">
+    <input id="url" type="url" placeholder="Or paste a YouTube URL…" required>
+    <button id="urlBtn">Download</button>
+  </form>
   <div class="card" id="results" hidden><ul id="list"></ul></div>
   <div class="card" id="logCard" hidden><pre id="log"></pre></div>
 </main>
@@ -62,6 +66,11 @@ $('searchForm').onsubmit = async e => {
   } finally {
     $('searchBtn').disabled = false;
   }
+};
+
+$('urlForm').onsubmit = e => {
+  e.preventDefault();
+  download($('url').value.trim(), $('urlBtn'));
 };
 
 function render(items) {
