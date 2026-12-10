@@ -66,6 +66,5 @@ existing installs. For local signed builds, put the same values in
 
 ## Before the first public release
 
-- Check that the image name `ghcr.io/madagaga/sundrome-downloader` in `downloader/docker-compose.yml` and `docs/federation.md` matches the repository owner.
 - Make the GHCR package public (*Packages → sundrome-downloader → Package
   settings*) so `docker compose pull` works without login.
