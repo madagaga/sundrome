@@ -1,19 +1,30 @@
 # Releases
 
-One Git tag releases both components under the same version.
+The app and the downloader are released independently, each with its own tag.
+
+**App** — tag `v<version>`:
 
 ```bash
 git tag v1.1.0
 git push origin v1.1.0
 ```
 
-The [`release.yml`](../.github/workflows/release.yml) workflow then:
+[`release.yml`](../.github/workflows/release.yml) builds split-per-ABI release
+APKs (`--build-name` from the tag, `--build-number` from the workflow run
+number so it always increases) and creates a GitHub release with them attached
+and generated notes. The in-app update check reads this release.
 
-1. Builds split-per-ABI release APKs (`--build-name` from the tag,
-   `--build-number` from the workflow run number so it always increases).
-2. Builds and pushes `ghcr.io/<owner>/sundrome-downloader:<version>` and
-   `:latest` (linux/amd64 and linux/arm64).
-3. Creates a GitHub release with the APKs attached and generated notes.
+**Downloader** — tag `downloader-v<version>`, only when it changed:
+
+```bash
+git tag downloader-v1.1.0
+git push origin downloader-v1.1.0
+```
+
+[`downloader-release.yml`](../.github/workflows/downloader-release.yml) builds
+and pushes `ghcr.io/<owner>/sundrome-downloader:<version>` and `:latest`
+(linux/amd64 and linux/arm64). No GitHub release is created, so it never
+shows up as an app update.
 
 [`ci.yml`](../.github/workflows/ci.yml) runs `flutter analyze` / `flutter test`
 and `go vet` / `go build` on every push and pull request.
@@ -48,12 +59,10 @@ existing installs. For local signed builds, put the same values in
 
 - **Downloader**: `docker compose pull && docker compose up -d`. Pull
   regularly: yt-dlp needs frequent updates to keep working.
-- **App**: download the new APK from the release page and install it. An
-  in-app update check can later query
-  `https://api.github.com/repos/<owner>/<repo>/releases/latest`, compare
-  `tag_name` with the installed version and link to the matching
-  `sundrome-<tag>-<abi>.apk` asset; the asset naming above is stable for that
-  purpose.
+- **App**: at startup the app queries
+  `https://api.github.com/repos/madagaga/sundrome/releases/latest`, compares
+  `tag_name` with the installed version and offers to open the release page,
+  where the user downloads and installs the APK.
 
 ## Before the first public release
 

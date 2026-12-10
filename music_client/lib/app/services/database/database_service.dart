@@ -14,7 +14,7 @@ class DatabaseService extends GetxService {
 
     _db = await openDatabase(
       path,
-      version: 3,
+      version: 1,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE settings (
@@ -98,15 +98,6 @@ class DatabaseService extends GetxService {
         await db.execute(
           'CREATE INDEX idx_play_events_song_created ON play_events(song_id, created_at)',
         );
-      },
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) {
-          await db.execute('DROP TABLE IF EXISTS artists');
-          await db.execute('DROP TABLE IF EXISTS albums');
-        }
-        if (oldVersion < 3) {
-          await db.execute('ALTER TABLE songs ADD COLUMN track_gain REAL');
-        }
       },
     );
     return this;
