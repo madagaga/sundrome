@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import '../controllers/library_controller.dart';
 import '../../../widgets/edit_playlist_dialog.dart';
+import '../../../widgets/floating_nav_bar.dart';
 import '../../../widgets/loading_widget.dart';
 import '../../../widgets/sleeve_cover.dart';
 import '../../../theme/app_theme.dart';
@@ -33,7 +34,7 @@ class LibraryView extends GetView<LibraryController> {
                     : const SizedBox(height: 2),
               ),
               _buildContent(context),
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              const SliverToBoxAdapter(child: NavBarSpacer()),
             ],
           );
         }),

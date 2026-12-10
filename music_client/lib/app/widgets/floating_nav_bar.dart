@@ -176,6 +176,28 @@ class FloatingNavBar extends StatelessWidget {
   }
 }
 
+/// Bottom spacer for scrollables behind the floating nav bar: grows when the
+/// mini player is shown so the last items can still scroll above it.
+class NavBarSpacer extends StatelessWidget {
+  const NavBarSpacer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final audioService = Get.find<AudioService>();
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    return Obx(() {
+      final hasMini = audioService.currentMediaItem.value != null;
+      return SizedBox(
+        height: safeBottom +
+            FloatingNavBar.kNavRowHeight +
+            FloatingNavBar.kOuterPaddingVertical * 2 +
+            (hasMini ? FloatingNavBar.kMiniPlayerHeight : 0) +
+            8,
+      );
+    });
+  }
+}
+
 class _NavItem {
   final String label;
   final IconData icon;

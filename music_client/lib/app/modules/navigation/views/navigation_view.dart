@@ -5,6 +5,7 @@ import '../../home/views/home_view.dart';
 import '../../home/controllers/home_controller.dart';
 import '../../library/views/library_view.dart';
 import '../../search/views/search_view.dart';
+import '../../../services/update_checker.dart';
 import '../../../widgets/floating_nav_bar.dart';
 
 class NavigationView extends StatefulWidget {
@@ -22,6 +23,7 @@ class _NavigationViewState extends State<NavigationView> {
   void initState() {
     super.initState();
     _pageController = PageController();
+    checkForUpdate();
   }
 
   @override

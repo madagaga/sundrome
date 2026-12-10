@@ -7,6 +7,7 @@ import '../controllers/home_controller.dart';
 import '../../../routes/app_pages.dart';
 import '../../../services/audio/audio_service.dart';
 import '../../../theme/app_theme.dart';
+import '../../../widgets/floating_nav_bar.dart';
 import '../../../widgets/loading_widget.dart';
 
 class HomeView extends StatefulWidget {
@@ -55,7 +56,7 @@ class _HomeViewState extends State<HomeView> {
               _buildRecentlyAdded(),
               _buildSectionTitle('Re-Discover', 'random picks'),
               _buildReDiscover(),
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              const SliverToBoxAdapter(child: NavBarSpacer()),
             ],
           );
         }),

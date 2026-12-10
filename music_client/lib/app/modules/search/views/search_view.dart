@@ -8,6 +8,7 @@ import '../../../routes/app_pages.dart';
 import '../../../services/downloader/downloader_service.dart';
 import '../../../services/subsonic/subsonic_types.dart';
 import '../../../theme/app_theme.dart';
+import '../../../widgets/floating_nav_bar.dart';
 import '../../../widgets/loading_widget.dart';
 
 class SearchView extends GetView<app_search.SearchController> {
@@ -326,7 +327,7 @@ class SearchView extends GetView<app_search.SearchController> {
           ...controller.ytMusicResults.map(_buildYtRow),
         ],
 
-        const SizedBox(height: 100),
+        const NavBarSpacer(),
       ],
     );
   }

@@ -183,8 +183,10 @@ func (s *server) handleDownload(w http.ResponseWriter, r *http.Request) {
 	fw := &flushWriter{w: w, f: w.(http.Flusher)}
 	out := io.MultiWriter(fw, &tail)
 	// "--" ends option parsing so the URL can never be read as a flag.
+	// rsgain only writes ReplayGain tags (no re-encode); yt-dlp shell-quotes {}.
 	cmd := exec.Command(s.ytdlp, "--no-cache-dir", "--no-part", "--no-playlist",
 		"-f", "140/m4a/bestaudio", "--embed-metadata", "--embed-thumbnail",
+		"--exec", "after_move:rsgain custom --tagmode=i {}",
 		"-o", s.musicDir+"/"+outputPattern, "--", req.URL)
 	cmd.Stdout, cmd.Stderr = out, out
 	log.Printf("download %s: started", req.URL)

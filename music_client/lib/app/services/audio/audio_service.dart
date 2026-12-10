@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
@@ -101,7 +103,15 @@ class AudioService extends GetxService {
       _scrobbledSongId = null;
       currentMediaItem.value = nextMediaItem;
       currentIndex.value = index;
+      _applyReplayGain(nextMediaItem?.extras?['trackGain'] as double?);
     }
+  }
+
+  // Player volume can only attenuate, so positive gains are capped at 1.0;
+  // untagged songs play at full volume.
+  void _applyReplayGain(double? gainDb) {
+    final volume = gainDb == null ? 1.0 : pow(10, gainDb / 20).toDouble();
+    _player.setVolume(min(volume, 1.0));
   }
 
   void _maybeRecordSkip(String? nextSongId) {
@@ -142,6 +152,7 @@ class AudioService extends GetxService {
               'artistId': song.artistId,
               'albumId': song.albumId,
               'streamUrl': _musicService.getStreamUrl(song.id),
+              'trackGain': song.trackGain,
             },
           );
         }).toList();

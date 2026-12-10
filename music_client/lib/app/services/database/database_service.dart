@@ -14,7 +14,7 @@ class DatabaseService extends GetxService {
 
     _db = await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE settings (
@@ -46,7 +46,8 @@ class DatabaseService extends GetxService {
             track INTEGER,
             disc INTEGER,
             year INTEGER,
-            search_key TEXT
+            search_key TEXT,
+            track_gain REAL
           )
         ''');
 
@@ -103,6 +104,9 @@ class DatabaseService extends GetxService {
           await db.execute('DROP TABLE IF EXISTS artists');
           await db.execute('DROP TABLE IF EXISTS albums');
         }
+        if (oldVersion < 3) {
+          await db.execute('ALTER TABLE songs ADD COLUMN track_gain REAL');
+        }
       },
     );
     return this;
@@ -151,6 +155,7 @@ class DatabaseService extends GetxService {
         'year': song.year,
         'search_key': normalizeSearch(
             '${song.artist ?? ''} ${song.title} ${song.album ?? ''}'),
+        'track_gain': song.trackGain,
       };
 
   Future<void> insertSong(Song song, [DatabaseExecutor? executor]) async {
@@ -376,6 +381,7 @@ class DatabaseService extends GetxService {
         track: maps[i]['track'],
         disc: maps[i]['disc'],
         year: maps[i]['year'],
+        trackGain: maps[i]['track_gain'] as double?,
       );
     });
   }

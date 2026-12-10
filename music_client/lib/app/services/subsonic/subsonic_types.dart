@@ -24,6 +24,9 @@ class Song {
   final int? year;
   final DateTime? starred;
 
+  /// ReplayGain track gain in dB (OpenSubsonic `replayGain.trackGain`).
+  final double? trackGain;
+
   Song({
     required this.id,
     this.parent,
@@ -48,6 +51,7 @@ class Song {
     this.disc,
     this.year,
     this.starred,
+    this.trackGain,
   });
 
   factory Song.fromJson(Map<String, dynamic> json) {
@@ -75,6 +79,7 @@ class Song {
       disc: json['disc'] as int?,
       year: json['year'] as int?,
       starred: _parseDateTime(json['starred']),
+      trackGain: (json['replayGain']?['trackGain'] as num?)?.toDouble(),
     );
   }
 
