@@ -16,6 +16,7 @@ class DetailController extends GetxController {
 
   late final MusicService _music;
   final AudioService _audioService = Get.find<AudioService>();
+  Object? _currentArgument;
 
   @override
   void onInit() {
@@ -28,6 +29,7 @@ class DetailController extends GetxController {
   }
 
   void loadData(dynamic argument) async {
+    _currentArgument = argument;
     isLoading.value = true;
     songs.value = [];
     albums.value = [];
@@ -52,7 +54,18 @@ class DetailController extends GetxController {
       name.value = 'Favoris';
       coverArt.value = '';
       artist.value = '';
-      songs.value = List<Song>.from(argument['songs'] as List);
+      // Show the local list right away, then refresh it from the server.
+      songs.value = await _music.getLocalStarred();
+      if (songs.isNotEmpty) isLoading.value = false;
+      try {
+        final fresh = await _music.getStarred();
+        // The user may have opened something else in the meantime.
+        if (!identical(_currentArgument, argument)) return;
+        songs.value = fresh;
+      } catch (e) {
+        debugPrint('Error refreshing favorites: $e');
+        if (!identical(_currentArgument, argument)) return;
+      }
     }
 
     isLoading.value = false;

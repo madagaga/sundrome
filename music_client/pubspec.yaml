@@ -16,7 +16,7 @@ dependencies:
   google_fonts: ^6.2.1
 
   # State Management
-  get: ^4.6.6
+  get: ^4.7.3
 
   # Audio Player
   just_audio: ^0.10.5

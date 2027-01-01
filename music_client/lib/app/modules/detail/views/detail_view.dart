@@ -120,14 +120,22 @@ class _DetailViewState extends State<DetailView> {
       ),
       body: Obx(() {
         if (controller.isLoading.value) return _buildLoadingState();
-        return ListView(
+        final songs = controller.songs.toList(growable: false);
+        final header = [
+          _buildBanner(),
+          _buildTitleBlock(),
+          ..._buildAlbumsSection(),
+        ];
+        return ListView.builder(
           controller: _scrollController,
-          children: [
-            _buildBanner(),
-            _buildTitleBlock(),
-            ..._buildContentList(context),
-            const SizedBox(height: 100),
-          ],
+          itemCount: header.length + songs.length + 1,
+          itemBuilder: (context, i) {
+            if (i < header.length) return header[i];
+            final idx = i - header.length;
+            if (idx == songs.length) return const SizedBox(height: 100);
+            // Own Obx so a play state change only rebuilds the visible rows.
+            return Obx(() => _buildSongRow(songs[idx], idx));
+          },
         );
       }),
     );
@@ -302,7 +310,7 @@ class _DetailViewState extends State<DetailView> {
     return 'COLLECTION';
   }
 
-  List<Widget> _buildContentList(BuildContext context) {
+  List<Widget> _buildAlbumsSection() {
     if (controller.songs.isEmpty && controller.albums.isEmpty) {
       return [
         Padding(
@@ -322,13 +330,6 @@ class _DetailViewState extends State<DetailView> {
         child: Text('ALBUMS', style: AppTheme.label(9, letterSpacing: 2.5)),
       ));
       widgets.addAll(controller.albums.map(_buildAlbumRow));
-    }
-
-    if (controller.songs.isNotEmpty) {
-      int idx = 0;
-      widgets.addAll(
-        controller.songs.map((song) => _buildSongRow(song, idx++)),
-      );
     }
 
     return widgets;
@@ -451,7 +452,7 @@ class _DetailViewState extends State<DetailView> {
         child: album.coverArt != null
             ? CachedNetworkImage(
                 imageUrl: controller.getCoverUrl(album.coverArt!),
-                cacheKey: 'coverart_${album.coverArt}',
+                cacheKey: album.coverArt,
                 width: 50, height: 50, memCacheWidth: 75, fit: BoxFit.cover,
                 placeholder: (c, u) => Container(color: AppTheme.elevated),
                 errorWidget: (c, u, e) => Container(

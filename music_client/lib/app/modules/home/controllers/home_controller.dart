@@ -21,7 +21,8 @@ class HomeController extends GetxController {
   }
 
   void loadData() async {
-    isLoading.value = true;
+    // Only show the loader when there is nothing to display yet.
+    isLoading.value = recentlyAddedItems.isEmpty;
     try {
       await _loadFromLocal();
       if (recentlyAddedItems.length < 5) {

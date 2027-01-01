@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart' hide AudioService;
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:music_client/app/services/subsonic/subsonic_types.dart';
@@ -15,18 +16,26 @@ class PlayerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    ever(audioService.currentMediaItem, (_) => isStarred.value = false);
+    _loadStarred();
+    ever(audioService.currentMediaItem, (_) => _loadStarred());
+  }
+
+  Future<void> _loadStarred() async {
+    final id = songId;
+    final starred = id.isNotEmpty && await _music.isStarred(id);
+    // The track may have changed while the DB was being read.
+    if (id == songId) isStarred.value = starred;
   }
 
   Future<void> toggleStar() async {
     final id = songId;
     if (id.isEmpty || id == 'null') return;
-    if (isStarred.value) {
-      await _music.unstar(id);
-      isStarred.value = false;
-    } else {
-      await _music.star(id);
-      isStarred.value = true;
+    final star = !isStarred.value;
+    try {
+      await (star ? _music.star(id) : _music.unstar(id));
+      if (id == songId) isStarred.value = star;
+    } catch (e) {
+      debugPrint('Error updating favorite: $e');
     }
   }
 

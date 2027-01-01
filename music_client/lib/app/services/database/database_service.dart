@@ -14,7 +14,7 @@ class DatabaseService extends GetxService {
 
     _db = await openDatabase(
       path,
-      version: 1,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE settings (
@@ -98,10 +98,31 @@ class DatabaseService extends GetxService {
         await db.execute(
           'CREATE INDEX idx_play_events_song_created ON play_events(song_id, created_at)',
         );
+        await _createSongIndexes(db);
+        await _createPlaylistGroups(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) await _createSongIndexes(db);
+        if (oldVersion < 3) await _createPlaylistGroups(db);
       },
     );
     return this;
   }
+
+  Future<void> _createSongIndexes(Database db) async {
+    await db.execute('CREATE INDEX idx_songs_artist_id ON songs(artist_id)');
+    await db.execute('CREATE INDEX idx_songs_album_id ON songs(album_id)');
+    await db.execute('CREATE INDEX idx_songs_created ON songs(created)');
+  }
+
+  /// Local-only grouping: one group at most per playlist, and a group exists
+  /// as long as a playlist refers to it.
+  Future<void> _createPlaylistGroups(Database db) => db.execute('''
+    CREATE TABLE playlist_groups (
+      playlist_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL
+    )
+  ''');
 
   // ===== SETTINGS =====
   Future<void> saveSetting(String key, String value) async {
@@ -149,9 +170,8 @@ class DatabaseService extends GetxService {
         'track_gain': song.trackGain,
       };
 
-  Future<void> insertSong(Song song, [DatabaseExecutor? executor]) async {
-    final exec = executor ?? _db;
-    await exec.insert(
+  Future<void> insertSong(Song song) async {
+    await _db.insert(
       'songs',
       _songRow(song, DateTime.now().toIso8601String()),
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -175,6 +195,32 @@ class DatabaseService extends GetxService {
       where: 'id = ?',
       whereArgs: [songId],
     );
+  }
+
+  /// Makes [songs] the only starred ones, in a single transaction.
+  Future<void> replaceStarred(List<Song> songs) async {
+    final now = DateTime.now();
+    final batch = _db.batch();
+    batch.update('songs', {'starred': null}, where: 'starred IS NOT NULL');
+    for (final song in songs) {
+      batch.update(
+        'songs',
+        {'starred': (song.starred ?? now).toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [song.id],
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  Future<bool> isSongStarred(String songId) async {
+    final rows = await _db.query(
+      'songs',
+      columns: ['id'],
+      where: 'id = ? AND starred IS NOT NULL',
+      whereArgs: [songId],
+    );
+    return rows.isNotEmpty;
   }
 
   Future<List<Song>> getStarredSongs() async {
@@ -407,10 +453,12 @@ class DatabaseService extends GetxService {
         whereArgs: [playlist.id],
       );
 
+      final now = DateTime.now().toIso8601String();
       final batch = txn.batch();
       for (int i = 0; i < playlist.songs.length; i++) {
         final song = playlist.songs[i];
-        await insertSong(song, txn);
+        batch.insert('songs', _songRow(song, now),
+            conflictAlgorithm: ConflictAlgorithm.replace);
         batch.insert('playlist_entries', {
           'playlist_id': playlist.id,
           'song_id': song.id,
@@ -522,10 +570,11 @@ class DatabaseService extends GetxService {
   }
 
   Future<List<Song>> getRandomSongs(int limit) async {
+    // Shuffle the ids only, then load the full rows of the drawn songs.
     final List<Map<String, dynamic>> maps = await _db.query(
       'songs',
-      orderBy: 'RANDOM()',
-      limit: limit,
+      where: 'id IN (SELECT id FROM songs ORDER BY RANDOM() LIMIT ?)',
+      whereArgs: [limit],
     );
     return _mapsToSongs(maps);
   }
@@ -537,9 +586,50 @@ class DatabaseService extends GetxService {
         where: 'playlist_id = ?',
         whereArgs: [id],
       );
+      await txn.delete(
+        'playlist_groups',
+        where: 'playlist_id = ?',
+        whereArgs: [id],
+      );
       await txn.delete('playlists', where: 'id = ?', whereArgs: [id]);
     });
   }
+
+  // ===== PLAYLIST GROUPS =====
+
+  /// Group name by playlist id.
+  Future<Map<String, String>> getPlaylistGroups() async {
+    final rows = await _db.query('playlist_groups');
+    return {
+      for (final r in rows) r['playlist_id'] as String: r['name'] as String,
+    };
+  }
+
+  /// Moves a playlist to [group], or out of its group when null.
+  Future<void> setPlaylistGroup(String playlistId, String? group) async {
+    if (group == null) {
+      await _db.delete(
+        'playlist_groups',
+        where: 'playlist_id = ?',
+        whereArgs: [playlistId],
+      );
+    } else {
+      await _db.insert('playlist_groups', {
+        'playlist_id': playlistId,
+        'name': group,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+  }
+
+  Future<void> renamePlaylistGroup(String name, String newName) => _db.update(
+        'playlist_groups',
+        {'name': newName},
+        where: 'name = ?',
+        whereArgs: [name],
+      );
+
+  Future<void> deletePlaylistGroup(String name) =>
+      _db.delete('playlist_groups', where: 'name = ?', whereArgs: [name]);
 
   // ===== MIX GENERATION =====
 
@@ -610,6 +700,8 @@ class DatabaseService extends GetxService {
     });
   }
 
+  /// Clears what a full sync rebuilds; play events and playlist groups only
+  /// exist locally and are kept.
   Future<void> clearAllData() async {
     await _db.transaction((txn) async {
       await txn.delete('playlist_entries');

@@ -67,7 +67,7 @@ class FloatingNavBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       child: CachedNetworkImage(
                         imageUrl: item.artUri.toString(),
-                        cacheKey: item.id,
+                        cacheKey: item.extras?['coverArt'] as String?,
                         width: 38,
                         height: 38,
                         fit: BoxFit.cover,

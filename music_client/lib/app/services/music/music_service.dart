@@ -216,6 +216,19 @@ class MusicService extends GetxService {
     return ok;
   }
 
+  // ===== PLAYLIST GROUPS — local only =====
+
+  Future<Map<String, String>> getPlaylistGroups() => _db.getPlaylistGroups();
+
+  Future<void> setPlaylistGroup(String playlistId, String? group) =>
+      _db.setPlaylistGroup(playlistId, group);
+
+  Future<void> renamePlaylistGroup(String name, String newName) =>
+      _db.renamePlaylistGroup(name, newName);
+
+  Future<void> deletePlaylistGroup(String name) =>
+      _db.deletePlaylistGroup(name);
+
   // ===== REMOTE ONLY =====
 
   Future<void> star(String songId) async {
@@ -231,12 +244,13 @@ class MusicService extends GetxService {
   /// Fetches starred songs from server, syncs starred status to DB, returns local list.
   Future<List<Song>> getStarred() async {
     final remote = await _remote.getStarred2();
-    // Update starred timestamps in DB for all returned songs
-    for (final song in remote) {
-      await _db.updateSongStarred(song.id, song.starred ?? DateTime.now());
-    }
+    await _db.replaceStarred(remote);
     return _db.getStarredSongs();
   }
+
+  Future<List<Song>> getLocalStarred() => _db.getStarredSongs();
+
+  Future<bool> isStarred(String songId) => _db.isSongStarred(songId);
 
   // ===== DIFFERENTIAL SYNC =====
 

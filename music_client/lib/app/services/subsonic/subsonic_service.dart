@@ -11,13 +11,36 @@ class SubsonicService extends GetxService {
   final RxString serverVersion = ''.obs;
   final RxString errorMessage = ''.obs;
 
+  DateTime? _lastUnreachableNotice;
+
+  /// Tells the user the server is down, at most once every 30 seconds since
+  /// several requests usually fail together.
+  void _notifyUnreachable() {
+    if (Get.overlayContext == null) return; // UI not ready yet
+    final now = DateTime.now();
+    final last = _lastUnreachableNotice;
+    if (last != null && now.difference(last).inSeconds < 30) return;
+    _lastUnreachableNotice = now;
+    Get.snackbar(
+      'Serveur indisponible',
+      'Impossible de joindre Navidrome. Vérifie ta connexion.',
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 3),
+    );
+  }
+
   Future<SubsonicService> init({
     required String primaryServerUrl,
     required String username,
     required String password,
   }) async {
     try {
-      _client = SubSonicClient(primaryServerUrl, username, password);
+      _client = SubSonicClient(
+        primaryServerUrl,
+        username,
+        password,
+        onUnreachable: _notifyUnreachable,
+      );
       await testConnection();
       return this;
     } catch (e) {

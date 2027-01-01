@@ -138,7 +138,8 @@ class _PlayerViewState extends State<PlayerView> {
         child: Obx(() => RotatingAlbumCoverNeon(
           isPlaying: controller.isPlaying.value,
           imageUrl: controller.currentMediaItem.value?.artUri?.toString() ?? '',
-          cacheKey: 'coverart_${controller.currentMediaItem.value?.id}',
+          cacheKey:
+              controller.currentMediaItem.value?.extras?['coverArt'] as String?,
         )),
       ),
     );
@@ -422,7 +423,7 @@ class _PlayerViewState extends State<PlayerView> {
                     borderRadius: BorderRadius.circular(6),
                     child: CachedNetworkImage(
                       imageUrl: song.artUri.toString(),
-                      cacheKey: 'coverart_${song.id}',
+                      cacheKey: song.extras?['coverArt'] as String?,
                       width: 44, height: 44, fit: BoxFit.cover,
                       placeholder: (c, u) => Container(color: AppTheme.elevated),
                       errorWidget: (c, u, e) => Container(

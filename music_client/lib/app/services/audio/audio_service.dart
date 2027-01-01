@@ -34,6 +34,16 @@ class AudioService extends GetxService {
 
   String? _scrobbledSongId;
 
+  /// Queue entry being tracked. Compared by identity: the same song can be
+  /// queued twice, and each entry is a separate listen.
+  MediaItem? _trackedItem;
+
+  /// Last position really reached in [_trackedItem].
+  Duration _listenedPosition = Duration.zero;
+
+  /// The player's index and sequence are briefly out of step during an edit.
+  bool _editingQueue = false;
+
   Future<AudioService> init(NavidromeAudioHandler handler) async {
     _handler = handler;
     setupPlayerListeners();
@@ -57,20 +67,35 @@ class AudioService extends GetxService {
       loopMode.value = mode;
     });
 
-    // Position updates + Last.fm scrobble rule
-    _player.positionStream.listen((pos) {
+    // Position updates + Last.fm scrobble rule. Once per second is enough for
+    // the mm:ss display and saves wake-ups during background playback.
+    _player
+        .createPositionStream(
+          minPeriod: const Duration(seconds: 1),
+          maxPeriod: const Duration(seconds: 1),
+        )
+        .listen((pos) {
+      _syncTrack();
       position.value = pos;
+      // When skipping, just_audio first reports 0 on the track being left.
+      if (pos < const Duration(seconds: 1)) return;
+      _listenedPosition = pos;
+      // Back to the start (repeat one, previous): this is a new listen. Wide
+      // enough for the one-second updates not to miss it.
+      if (pos < const Duration(seconds: 4)) _scrobbledSongId = null;
       _maybeScrobble(pos);
     });
 
-    // Duration updates — reset scrobble flag on new track
+    // Duration updates
     _player.durationStream.listen((dur) {
       duration.value = dur ?? Duration.zero;
-      _scrobbledSongId = null;
     });
 
     // Current index and MediaItem updates
-    _player.currentIndexStream.listen(_handleIndexChange);
+    _player.currentIndexStream.listen((index) {
+      if (index != null) currentIndex.value = index;
+      _syncTrack();
+    });
 
     _player.playerStateStream.listen((playerState) {
       if (playerState.processingState == ProcessingState.completed) {
@@ -93,18 +118,22 @@ class AudioService extends GetxService {
     }
   }
 
-  // Current index and MediaItem updates
-  void _handleIndexChange(int? index) {
-    if (index != null) {
-      debugPrint('AudioService: Current index changed to $index');
-      final nextMediaItem =
-          _player.sequenceState.currentSource?.tag as MediaItem?;
-      _maybeRecordSkip(nextMediaItem?.id);
-      _scrobbledSongId = null;
-      currentMediaItem.value = nextMediaItem;
-      currentIndex.value = index;
-      _applyReplayGain(nextMediaItem?.extras?['trackGain'] as double?);
-    }
+  /// Called on every playback event (buffering, seek...), but only a real track
+  /// change counts as a skip or a new listen.
+  void _syncTrack() {
+    if (_editingQueue) return;
+    final index = _player.playbackEvent.currentIndex;
+    final sequence = _player.sequence;
+    if (index == null || index >= sequence.length) return;
+    final item = sequence[index].tag as MediaItem;
+    if (identical(item, _trackedItem)) return;
+    _trackedItem = item;
+    debugPrint('AudioService: Current track changed to $index');
+    _maybeRecordSkip(item.id);
+    _scrobbledSongId = null;
+    _listenedPosition = Duration.zero;
+    currentMediaItem.value = item;
+    _applyReplayGain(item.extras?['trackGain'] as double?);
   }
 
   // Player volume can only attenuate, so positive gains are capped at 1.0;
@@ -117,7 +146,7 @@ class AudioService extends GetxService {
   void _maybeRecordSkip(String? nextSongId) {
     final songId = currentMediaItem.value?.id;
     if (songId == null || songId == _scrobbledSongId) return;
-    if (position.value < const Duration(seconds: 3)) return;
+    if (_listenedPosition < const Duration(seconds: 3)) return;
     _musicService.recordSkip(songId, previousSongId: nextSongId);
   }
 
@@ -133,8 +162,8 @@ class AudioService extends GetxService {
     }
   }
 
-  // Add songs to the queue
-  Future<void> addToQueue(List<Song> songs) async {
+  // Add songs to the queue; [initialIndex] only applies to an empty player
+  Future<void> addToQueue(List<Song> songs, {int? initialIndex}) async {
     if (songs.isEmpty) return;
 
     final List<MediaItem> newitems =
@@ -151,6 +180,7 @@ class AudioService extends GetxService {
             extras: {
               'artistId': song.artistId,
               'albumId': song.albumId,
+              'coverArt': song.coverArt,
               'streamUrl': _musicService.getStreamUrl(song.id),
               'trackGain': song.trackGain,
             },
@@ -161,18 +191,23 @@ class AudioService extends GetxService {
     if (_player.audioSource != null) {
       // remove all except current
       final current = _player.currentIndex ?? 0;
-      await _player.removeAudioSourceRange(0, current);
+      _editingQueue = true;
+      try {
+        await _player.removeAudioSourceRange(0, current);
 
-      await _player.addAudioSources(
-        newitems
-            .map(
-              (mediaItem) => AudioSource.uri(
-                Uri.parse(_musicService.getStreamUrl(mediaItem.id)),
-                tag: mediaItem,
-              ),
-            )
-            .toList(),
-      );
+        await _player.addAudioSources(
+          newitems
+              .map(
+                (mediaItem) => AudioSource.uri(
+                  Uri.parse(_musicService.getStreamUrl(mediaItem.id)),
+                  tag: mediaItem,
+                ),
+              )
+              .toList(),
+        );
+      } finally {
+        _editingQueue = false;
+      }
     } else {
       // if player is not playing and has no audio source, set the entire playlist
       await _player.setAudioSources(
@@ -184,6 +219,7 @@ class AudioService extends GetxService {
               ),
             )
             .toList(),
+        initialIndex: initialIndex,
       );
     }
 
@@ -197,15 +233,11 @@ class AudioService extends GetxService {
 
     queue.clear();
     _player.audioSources.clear();
-    await addToQueue(songs);
+    await addToQueue(songs, initialIndex: index);
     if (queue.length == 1) {
       suggest();
     }
-    if (index != null) {
-      await playSongByIndex(index);
-    } else {
-      await _player.play();
-    }
+    await _player.play();
   }
 
   // Toggle play/pause
@@ -219,6 +251,8 @@ class AudioService extends GetxService {
 
   // Seek to position
   void seekTo(Duration position) {
+    // Move the slider right away instead of waiting for the next tick.
+    this.position.value = position;
     _player.seek(position);
   }
 

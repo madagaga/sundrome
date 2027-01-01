@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -21,8 +24,20 @@ class SubsonicException implements Exception {
 ///
 /// A client for interacting with a Subsonic server.
 class SubSonicClient {
+  static const _isolateThreshold = 50 * 1024;
+
+  static Map<String, dynamic> _decodeJson(String body) =>
+      json.decode(body) as Map<String, dynamic>;
+
   /// The HTTP client for making requests.
-  final http.Client _httpClient = http.Client();
+  /// The connection timeout makes an unreachable server fail fast (the OS
+  /// default can be minutes) without limiting slow but working responses.
+  final http.Client _httpClient = IOClient(
+    HttpClient()..connectionTimeout = const Duration(seconds: 10),
+  );
+
+  /// Called when the server cannot be reached or answers with a 5xx error.
+  final void Function()? onUnreachable;
 
   /// The URL of the Subsonic server.
   late String _url;
@@ -42,7 +57,12 @@ class SubSonicClient {
   /// The client version. (Navidrome works best with 1.16.1 compat)
   final String _clientVersion = "1.16.1";
 
-  SubSonicClient(this._url, this._username, String password) {
+  SubSonicClient(
+    this._url,
+    this._username,
+    String password, {
+    this.onUnreachable,
+  }) {
     _generateAuth(password);
   }
 
@@ -95,14 +115,21 @@ class SubSonicClient {
     }
 
     try {
-      final response = await _httpClient.get(uri);
+      final http.Response response;
+      try {
+        response = await _httpClient.get(uri);
+      } catch (_) {
+        _reportUnreachable(endpoint);
+        rethrow;
+      }
+      if (response.statusCode >= 500) _reportUnreachable(endpoint);
       
       if (response.statusCode == 200) {
-        // Parse JSON in a separate isolate for performance
-        final Map<String, dynamic> jsonResponse = await compute(
-          (String body) => json.decode(body) as Map<String, dynamic>,
-          response.body,
-        );
+        // Spawning an isolate costs more than decoding a small response.
+        final body = response.body;
+        final jsonResponse = body.length > _isolateThreshold
+            ? await compute(_decodeJson, body)
+            : _decodeJson(body);
         
         final subsonicResponse = jsonResponse['subsonic-response'];
         
@@ -126,6 +153,11 @@ class SubSonicClient {
       if (e is SubsonicException) rethrow;
       throw Exception('Request failed: $e');
     }
+  }
+
+  /// Pings are skipped: the Settings screen already shows their result.
+  void _reportUnreachable(String endpoint) {
+    if (endpoint != 'ping') onUnreachable?.call();
   }
 
   String getCoverArtUrl(String coverId, int size) {
